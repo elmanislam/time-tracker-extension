@@ -23,11 +23,6 @@ const readLocalStorage = async (key) => {
    });
 };
 
-chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-   if (request.message === "deleteData") {
-      myDomains = createDomainList();
-   }
-});
 
 (async function () {
    // onboarding for extension download
@@ -49,8 +44,21 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
 
    myDomains.storeList();
 
-   // event listener for time-tracker.js
+   // event listener for App.jsx
    chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+
+      if (request.message === "deleteData") {
+
+         try {
+            myDomains = createDomainList();
+            sendResponse({ success: true, message: "Data deleted successfully" });
+         } catch (error) {
+
+            console.error("Error occurred while deleting data:", error);
+            sendResponse({ success: false, message: "Failed to delete data" });
+         }
+      }
+
       let userConfigData = {
          theme: "light",
       };
@@ -102,6 +110,7 @@ async function getCurrentTab(window) {
    myDomains.addOrStartTimer(currentDomainName, tab.favIconUrl);
 
    myDomains.storeList(currentDomainName);
+   console.log("Domains: ", myDomains.test());
    // myDomains.test();
 }
 function getDomainName(url) {

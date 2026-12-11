@@ -5,7 +5,7 @@
  * File Created: Saturday, 30th May 2026 4:02:14 pm
  * Author: Elman Islam (elmanislam123@gmail.com)
  * -----
- * Last Modified: Sunday, 31st May 2026 3:44:48 pm
+ * Last Modified: Sunday, 31st May 2026 10:21:02 pm
  * Modified By: Elman Islam (elmanislam123@gmail.com)
  * -----
  * Copyright (c) 2026 Ilma Co.
@@ -16,10 +16,12 @@
 import React, { useEffect, useState } from 'react';
 import './App.css'
 import DarkModeButton from "./components/DarkModeButton.jsx";
-import { setTheme } from "./components/DarkModeButton.jsx";
+import SettingsButton from './components/SettingsButton.jsx';
+import DeleteButton from './components/DeleteButton.jsx';
 import DomainCardContainer from "./components/DomainCardContainer.jsx";
-import { DOMLIST, themelbs } from "./labels/labels.js";
+import { DOMLIST, themeLbs } from "./labels/labels.js";
 import "./styles/styles.css"
+import { sortByLbs } from "./labels/labels.js";
 function App() {
 
    const [userDomainList, setUserDomainList] = useState(null);
@@ -31,11 +33,10 @@ function App() {
          { isPopup: true, requestUserConfig: true },
          function (response) {
             window.chrome.storage.local.get(
-               [DOMLIST, themelbs.theme],
+               [DOMLIST, themeLbs.theme],
                (result) => {
                   setUserDomainList(result[DOMLIST] || null);
-                  setTheme(result[themelbs.theme] || themelbs.light);
-                  console.log("user config is ", result);
+                  console.log("user data is ", result);
                }
             );
          }
@@ -44,37 +45,30 @@ function App() {
    }, []);
 
    return (
-      <div class="body-color">
-
-         <header>
+      <div className="body-color w-full h-auto flex flex-col p-3">
+         <header className="mb-3 mt-1">
             <img src="img/logo-32.png" />
             <h1 class="text-2xl">
-               <b>Time</b> Tracker
+               <b className="font-semibold">Time</b> Tracker
             </h1>
-            <div class="button-panel">
-               <button id="delete-button" class="toggle-button icon-32 justify-end">
-                  <img src="img/trash.png" class="icon-16" />
-               </button>
+            <div className="button-panel">
+               <DeleteButton />
                <DarkModeButton />
             </div>
          </header>
-         <div class="card box-color">
-            <h2 class="text-xl">Your Top Sites</h2>
+         <div className="card box-color border-bottom">
+            <h2 className="text-xl">Current site</h2>
          </div>
          {userDomainList && (
-            <DomainCardContainer userDomainList={userDomainList} />
+            <DomainCardContainer userDomainList={userDomainList} numCards={1} sortBy={sortByLbs.lastVisited} />
          )}
-
-         <template id="domain-card-template">
-            <div class="domain-card box-color">
-               <img class="domain-icon icon-32" />
-               <div class="info">
-                  <h3 class="domain-name">Domain Name</h3>
-                  <p class="total-time">Total Time</p>
-               </div>
-            </div>
-         </template>
-
+         <div className="card box-color border-bottom">
+            <h2 className="text-xl">Your Top Sites</h2>
+         </div>
+         {userDomainList && (
+            <DomainCardContainer userDomainList={userDomainList} numCards={5} sortBy={sortByLbs.time} />
+         )}
+         <SettingsButton className="mt-3" />
 
       </div>
    );

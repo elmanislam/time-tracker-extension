@@ -1,49 +1,12 @@
 @import url(//fonts.googleapis.com/css?family=Nunito);
 
-:root {
-  --color-primary: #ffffff;
-  --color-secondary: #ffffff;
-  --color-icon: #000000;
-  --color-font: #000000;
-}
-
-html {
-  background: var(--color-primary);
-  color: var(--color-font);
-}
-
-.body-color {
-  background: var(--color-primary);
-}
-
-.box-color {
-  background: var(--color-secondary);
-}
-
-.third-color {
-  background: #ebcbae;
-}
-
-.fourth-color {
-  background: #8f8787;
-}
-
-* {
-  padding: 0;
-  margin: 0;
-}
-
 body {
   width: 275px;
 
-  margin: 1em;
   font-family: "Nunito", sans-serif;
   font-weight: 100;
 }
 
-body > * {
-  margin: 0.5em;
-}
 .icon-32 {
   width: 32px;
   height: 32px;
@@ -58,20 +21,13 @@ header {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 1.5em;
-  margin-bottom: 1.5em;
+
   flex-flow: row nowrap;
   align-items: center;
 }
 
 .justify-end {
   margin-left: auto;
-}
-
-.card {
-  padding: 0.75em;
-  border-bottom: 2px inset rgb(0, 0, 69);
-  border-radius: 0em;
 }
 
 .domain-card {
@@ -85,6 +41,10 @@ header {
   flex-flow: row nowrap;
 }
 
+.border-bottom {
+  border-bottom: 2px inset rgb(0, 0, 69);
+  border-radius: 0em;
+}
 .info {
   display: flex;
   flex-flow: column nowrap;

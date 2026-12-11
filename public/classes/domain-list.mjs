@@ -17,89 +17,90 @@ import { createDomain, DEFAULT_ICON } from "./domain.mjs";
  * 'domain' methods
  */
 export function createDomainList(listStructure = {}) {
-  let count = 0; // generates id for each domain
-  let currDomName = "default";
-  let list = {}; // list of domains
+   let count = 0; // generates id for each domain
+   let currDomName = "default";
+   let list = {}; // list of domains
 
-  // load optional stored data into list
-  for (const [name, dom] of Object.entries(listStructure)) {
-    list[name] = createDomain(dom.name, count++, dom.icon, dom.totalTime);
-  }
+   // load optional stored data into list
+   for (const [name, dom] of Object.entries(listStructure)) {
+      list[name] = createDomain(dom.name, count++, dom.icon, dom.totalTime);
+   }
 
-  /**
-   * start a timer for domName and create it as a new 'domain' object if first time visiting
-   * @param domName name of domain to access
-   * @param newDomIcon domain icon
-   */
-  function addOrStartTimer(domName, newDomIcon) {
-    let dom = list[domName];
+   /**
+    * start a timer for domName and create it as a new 'domain' object if first time visiting
+    * @param domName name of domain to access
+    * @param newDomIcon domain icon
+    */
+   function addOrStartTimer(domName, newDomIcon) {
+      let dom = list[domName];
 
-    if (!dom) {
-      // add a newly visited domain
-      const tempDomain = createDomain(domName, count++, newDomIcon);
-      tempDomain.startTimer();
-      list[domName] = tempDomain;
-    } else {
-      // update icon if it was not added properly
-      if (dom.icon === DEFAULT_ICON && newDomIcon && newDomIcon !== "")
-        dom.updateIcon(newDomIcon);
+      if (!dom) {
+         // add a newly visited domain
+         const tempDomain = createDomain(domName, count++, newDomIcon);
+         tempDomain.startTimer();
+         list[domName] = tempDomain;
+      } else {
+         // update icon if it was not added properly
+         if (dom.icon === DEFAULT_ICON && newDomIcon && newDomIcon !== "")
+            dom.updateIcon(newDomIcon);
 
-      dom.startTimer();
-    }
-  }
+         dom.startTimer();
+      }
+   }
 
-  function test() {
-    console.log(toJSON());
-  }
+   function test() {
+      console.log(toJSON());
+   }
 
-  function stopTimer(domName) {
-    let dom = list[domName];
-    if (!dom) return false;
-    try {
-      dom.stopTimer();
+   function stopTimer(domName) {
+      let dom = list[domName];
+      if (!dom) return false;
+      try {
+         dom.stopTimer();
+         return true;
+      } catch (e) {
+         console.error(`Error: Failed to stop time for domain ${dom}\n`, e);
+         return false;
+      }
+   }
+
+   function setCurrDom(newCurr = null) {
+      currDomName = newCurr;
       return true;
-    } catch (e) {
-      console.error(`Error: Failed to stop time for domain ${dom}\n`, e);
-      return false;
-    }
-  }
+   }
 
-  function setCurrDom(newCurr = null) {
-    currDomName = newCurr;
-    return true;
-  }
+   /** store domain 'list' object as JSON, in chrome storage
+    * @param domName domain name to set after storing data (null if no page is active)
+    */
+   function storeList(domName = null) {
+      const domainListData = toJSON();
+      chrome.storage.local.set({ domList: domainListData });
+      return setCurrDom(domName);
+   }
 
-  /** store domain 'list' object as JSON, in chrome storage
-   * @param domName domain name to set after storing data (null if no page is active)
-   */
-  function storeList(domName = null) {
-    const domainListData = toJSON();
-    chrome.storage.local.set({ domList: domainListData });
-    return setCurrDom(domName);
-  }
+   /** convert list of domains to JSON
+    * @return 'data' object list containing each domain's name, id, icon, and total time
+    */
+   function toJSON() {
+      let data = {};
+      for (const [name, dom] of Object.entries(list)) {
+         data[name] = {
+            name: name,
+            id: dom.id,
+            icon: dom.icon,
+            totalTime: dom.totalTime,
+            lastVisitTime: JSON.stringify(dom.lastVisitTime),
+         };
+      }
 
-  /** convert list of domains to JSON
-   * @return 'data' object list containing each domain's name, id, icon, and total time
-   */
-  function toJSON() {
-    let data = {};
-    for (const [name, dom] of Object.entries(list)) {
-      data[name] = {
-        name: name,
-        id: dom.id,
-        icon: dom.icon,
-        totalTime: dom.totalTime,
-      };
-    }
+      return data;
+   }
 
-    return data;
-  }
-
-  return {
-    addOrStartTimer,
-    storeList,
-    test,
-    setCurrDom,
-    stopTimer,
-  };
+   return {
+      addOrStartTimer,
+      storeList,
+      test,
+      setCurrDom,
+      stopTimer,
+   };
 }
